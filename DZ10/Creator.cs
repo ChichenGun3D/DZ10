@@ -1,37 +1,21 @@
-﻿using System;
-using System.Collections;
+﻿using System.Collections.Generic;
 
-namespace BuildingApp
+namespace tumakov10.DZ11._2
 {
-    public class Creator
+    internal sealed class Creator
     {
-        private static Hashtable _buildings = new Hashtable();
-
-        private Creator()
+        private static readonly Dictionary<string, MyBankAccount> accounts = new Dictionary<string, MyBankAccount>();
+        private Creator() { }
+        public static MyBankAccount CreateAccount(decimal initialBalance, string ownerName)
         {
+            MyBankAccount account = new MyBankAccount(initialBalance, ownerName);
+            accounts.Add(account.AccountNumber, account);
+            return account;
         }
 
-        public static string CreateBuild(double height, int floors, int apartments, int entrances)
+        public static bool RemoveAccount(string accountNumber)
         {
-            Building newBuilding = new Building(height, floors, apartments, entrances);
-            string number = newBuilding.GetBuildingNumber();
-            _buildings.Add(number, newBuilding);
-            return number;
-        }
-
-        public static bool DeleteBuilding(string buildingNumber)
-        {
-            if (_buildings.ContainsKey(buildingNumber))
-            {
-                _buildings.Remove(buildingNumber);
-                return true;
-            }
-            return false;
-        }
-
-        public static Building GetBuilding(string buildingNumber)
-        {
-            return (Building)_buildings[buildingNumber];
+            return accounts.Remove(accountNumber);
         }
     }
 }

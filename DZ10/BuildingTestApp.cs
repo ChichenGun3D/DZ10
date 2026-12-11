@@ -1,6 +1,8 @@
-﻿using System;
+﻿using BuildingApp;
+using BuildingLibrary;
+using System;
 
-namespace BuildingApp
+namespace BuildingTestApp
 {
     class Program
     {
