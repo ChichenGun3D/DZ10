@@ -1,99 +1,63 @@
 ﻿using System;
-using System.Collections;
 
-namespace BankFactoryApp
+namespace BuildingApp
 {
-    public class BankAccount
-    {
-        public string AccountNumber { get; private set; }
-        public decimal Balance { get; private set; }
-
-        internal BankAccount(string accountNumber)
-        {
-            AccountNumber = accountNumber;
-            Balance = 0;
-        }
-
-        internal BankAccount(string accountNumber, decimal initialBalance)
-        {
-            AccountNumber = accountNumber;
-            Balance = initialBalance;
-        }
-
-        public override string ToString()
-        {
-            return $"Счет: {AccountNumber}, Баланс: {Balance}";
-        }
-    }
-   
-    public class AccountFactory
-    {
-        private Hashtable _accounts = new Hashtable();
-        private int _nextAccountId = 1000;
-
-        public string CreateAccount()
-        {
-            string newNumber = _nextAccountId.ToString();
-            _nextAccountId++;
-
-            BankAccount newAccount = new BankAccount(newNumber);
-            _accounts.Add(newNumber, newAccount);
-
-            return newNumber;
-        }
-
-        public string CreateAccount(decimal initialBalance)
-        {
-            string newNumber = _nextAccountId.ToString();
-            _nextAccountId++;
-
-            BankAccount newAccount = new BankAccount(newNumber, initialBalance);
-            _accounts.Add(newNumber, newAccount);
-
-            return newNumber;
-        }
-
-        public void CloseAccount(string accountNumber)
-        {
-            if (_accounts.ContainsKey(accountNumber))
-            {
-                _accounts.Remove(accountNumber);
-                Console.WriteLine($"Счет {accountNumber} успешно закрыт.");
-            }
-            else
-            {
-                Console.WriteLine($"Счет с номером {accountNumber} не найден.");
-            }
-        }
-
-        public void PrintAllAccounts()
-        {
-            Console.WriteLine("--- Список всех счетов ---");
-            foreach (DictionaryEntry entry in _accounts)
-            {
-                Console.WriteLine(entry.Value);
-            }
-            Console.WriteLine("--------------------------");
-        }
-    }
-
     class Program
     {
         static void Main(string[] args)
         {
-            AccountFactory factory = new AccountFactory();
+            Console.Write("Введите высоту здания 1 (м): ");
+            double height1 = double.Parse(Console.ReadLine());
+            Console.Write("Введите количество этажей: ");
+            int floors1 = int.Parse(Console.ReadLine());
+            Console.Write("Введите количество квартир: ");
+            int apartments1 = int.Parse(Console.ReadLine());
+            Console.Write("Введите количество подъездов: ");
+            int entrances1 = int.Parse(Console.ReadLine());
 
-            string acc1 = factory.CreateAccount();
-            string acc2 = factory.CreateAccount(5000m);
+            string id1 = Creator.CreateBuild(height1, floors1, apartments1, entrances1);
+            Console.WriteLine($"\nСоздано здание с номером: {id1}\n");
 
-            Console.WriteLine($"Создан счет 1: {acc1}");
-            Console.WriteLine($"Создан счет 2: {acc2}");
+            Building building1 = Creator.GetBuilding(id1);
+            building1.PrintInfo();
 
-            factory.PrintAllAccounts();
+            Console.WriteLine("\n----------------------------------------\n");
 
-            factory.CloseAccount(acc1);
+            Console.Write("Введите высоту здания 2 (м): ");
+            double height2 = double.Parse(Console.ReadLine());
+            Console.Write("Введите количество этажей: ");
+            int floors2 = int.Parse(Console.ReadLine());
+            Console.Write("Введите количество квартир: ");
+            int apartments2 = int.Parse(Console.ReadLine());
+            Console.Write("Введите количество подъездов: ");
+            int entrances2 = int.Parse(Console.ReadLine());
 
-            factory.PrintAllAccounts();
+            string id2 = Creator.CreateBuild(height2, floors2, apartments2, entrances2);
+            Console.WriteLine($"\nСоздано здание с номером: {id2}\n");
+
+            Building building2 = Creator.GetBuilding(id2);
+            building2.PrintInfo();
+
+            Console.WriteLine("\n----------------------------------------\n");
+
+            Console.WriteLine($"Удаляем здание с номером {id1}...");
+            if (Creator.DeleteBuilding(id1))
+            {
+                Console.WriteLine("Здание успешно удалено.");
+            }
+            else
+            {
+                Console.WriteLine("Здание не найдено.");
+            }
+
+            Console.WriteLine("\nПроверка: пытаемся получить данные удаленного здания...");
+            Building deletedBuilding = Creator.GetBuilding(id1);
+            if (deletedBuilding == null)
+            {
+                Console.WriteLine("Здание действительно удалено (объект равен null).");
+            }
+
+            Console.ReadKey();
         }
     }
 }
