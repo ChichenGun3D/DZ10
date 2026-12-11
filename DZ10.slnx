@@ -1,3 +1,7 @@
 <Solution>
+  <Folder Name="/Элементы решения/">
+    <File Path="AccountFactory.cs" />
+    <File Path="BankAccount.cs" />
+  </Folder>
   <Project Path="DZ10/DZ10.csproj" />
 </Solution>
