@@ -1,63 +1,44 @@
-﻿using System;
-
-namespace BuildingApp
+﻿
+using System;
+namespace DZ10
 {
     class Program
     {
         static void Main(string[] args)
         {
-            Console.Write("Введите высоту здания 1 (м): ");
-            double height1 = double.Parse(Console.ReadLine());
-            Console.Write("Введите количество этажей: ");
-            int floors1 = int.Parse(Console.ReadLine());
-            Console.Write("Введите количество квартир: ");
-            int apartments1 = int.Parse(Console.ReadLine());
-            Console.Write("Введите количество подъездов: ");
-            int entrances1 = int.Parse(Console.ReadLine());
+            Console.WriteLine("=== Упр. 7.1 и ДЗ 11.1: Банковские счета ===\n");
 
-            string id1 = Creator.CreateBuild(height1, floors1, apartments1, entrances1);
-            Console.WriteLine($"\nСоздано здание с номером: {id1}\n");
+            var manualAccount = new BankAccount("MANUAL-1", BankAccountType.Savings);
+            manualAccount.FillData("MANUAL-1", BankAccountType.Savings, 12345m);
+            Console.WriteLine("Ручное создание (упр. 7.1):");
+            Console.WriteLine(manualAccount);
+            Console.WriteLine();
 
-            Building building1 = Creator.GetBuilding(id1);
-            building1.PrintInfo();
+            string acc1 = Creator.CreateBuild(BankAccountType.Checking);
+            string acc2 = Creator.CreateBuild(BankAccountType.Deposit, 50000m);
 
-            Console.WriteLine("\n----------------------------------------\n");
+            Console.WriteLine($"Создан счет 1: {acc1}");
+            Console.WriteLine($"Создан счет 2: {acc2}");
+            Console.WriteLine($"Всего объектов в хеш-таблице: {Creator.Count}\n");
 
-            Console.Write("Введите высоту здания 2 (м): ");
-            double height2 = double.Parse(Console.ReadLine());
-            Console.Write("Введите количество этажей: ");
-            int floors2 = int.Parse(Console.ReadLine());
-            Console.Write("Введите количество квартир: ");
-            int apartments2 = int.Parse(Console.ReadLine());
-            Console.Write("Введите количество подъездов: ");
-            int entrances2 = int.Parse(Console.ReadLine());
+            BankAccount account1 = Creator.GetAccount(acc1);
+            BankAccount account2 = Creator.GetAccount(acc2);
 
-            string id2 = Creator.CreateBuild(height2, floors2, apartments2, entrances2);
-            Console.WriteLine($"\nСоздано здание с номером: {id2}\n");
+            account1.Deposit(15000m);
+            account2.Withdraw(10000m);
 
-            Building building2 = Creator.GetBuilding(id2);
-            building2.PrintInfo();
+            Console.WriteLine("Информация о счетах:");
+            Console.WriteLine(account1.GetAccountInfo());
+            Console.WriteLine(account2.GetAccountInfo());
+            Console.WriteLine();
 
-            Console.WriteLine("\n----------------------------------------\n");
+            Console.WriteLine($"Удаляем счет {acc1}...");
+            bool removed = Creator.RemoveAccount(acc1);
+            Console.WriteLine(removed ? "Счет удален из хеш-таблицы." : "Ошибка удаления.");
+            Console.WriteLine($"Осталось объектов: {Creator.Count}\n");
 
-            Console.WriteLine($"Удаляем здание с номером {id1}...");
-            if (Creator.DeleteBuilding(id1))
-            {
-                Console.WriteLine("Здание успешно удалено.");
-            }
-            else
-            {
-                Console.WriteLine("Здание не найдено.");
-            }
-
-            Console.WriteLine("\nПроверка: пытаемся получить данные удаленного здания...");
-            Building deletedBuilding = Creator.GetBuilding(id1);
-            if (deletedBuilding == null)
-            {
-                Console.WriteLine("Здание действительно удалено (объект равен null).");
-            }
-
-            Console.ReadKey();
+            Console.WriteLine("Оставшийся счет:");
+            Console.WriteLine(Creator.GetAccount(acc2).GetAccountInfo());
         }
     }
 }
