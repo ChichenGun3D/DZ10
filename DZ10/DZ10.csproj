@@ -43,16 +43,17 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="MybankAccount.cs" />
-    <Compile Include="BuildingTestApp.cs" />
-    <Compile Include="Creator.cs" />
+    <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="NewFolder1\" />
+    <ProjectReference Include="..\BuildingLibrary\BuildingLibrary.csproj">
+      <Project>{280c1e1a-3b30-4dcd-a084-9f72b60e9a64}</Project>
+      <Name>BuildingLibrary</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

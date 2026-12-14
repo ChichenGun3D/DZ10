@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="BuildingLibrary/BuildingLibrary.csproj" Id="280c1e1a-3b30-4dcd-a084-9f72b60e9a64" />
   <Project Path="DZ10/DZ10.csproj" />
 </Solution>
