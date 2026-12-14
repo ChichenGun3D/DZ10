@@ -1,100 +1,43 @@
-﻿
-using System;
-using System.Collections;
+﻿using System;
+using DZ10.Factories;
+using DZ10.Interfaces;
+using DZ10.Methods;
 
-namespace BankFactoryApp
+namespace DZ10
 {
-    public class BankAccount
-    {
-        public string AccountNumber { get; private set; }
-        public decimal Balance { get; private set; }
-
-        internal BankAccount(string accountNumber)
-        {
-            AccountNumber = accountNumber;
-            Balance = 0;
-        }
-
-        internal BankAccount(string accountNumber, decimal initialBalance)
-        {
-            AccountNumber = accountNumber;
-            Balance = initialBalance;
-        }
-
-        public override string ToString()
-        {
-            return $"Счет: {AccountNumber}, Баланс: {Balance}";
-        }
-    }
-
-    public class AccountFactory
-    {
-        private Hashtable _accounts = new Hashtable();
-        private int _nextAccountId = 1000;
-
-        public string CreateAccount()
-        {
-            string newNumber = _nextAccountId.ToString();
-            _nextAccountId++;
-
-            BankAccount newAccount = new BankAccount(newNumber);
-            _accounts.Add(newNumber, newAccount);
-
-            return newNumber;
-        }
-
-        public string CreateAccount(decimal initialBalance)
-        {
-            string newNumber = _nextAccountId.ToString();
-            _nextAccountId++;
-
-            BankAccount newAccount = new BankAccount(newNumber, initialBalance);
-            _accounts.Add(newNumber, newAccount);
-
-            return newNumber;
-        }
-
-        public void CloseAccount(string accountNumber)
-        {
-            if (_accounts.ContainsKey(accountNumber))
-            {
-                _accounts.Remove(accountNumber);
-                Console.WriteLine($"Счет {accountNumber} успешно закрыт.");
-            }
-            else
-            {
-                Console.WriteLine($"Счет с номером {accountNumber} не найден.");
-            }
-        }
-
-        public void PrintAllAccounts()
-        {
-            Console.WriteLine("--- Список всех счетов ---");
-            foreach (DictionaryEntry entry in _accounts)
-            {
-                Console.WriteLine(entry.Value);
-            }
-            Console.WriteLine("--------------------------");
-        }
-    }
-
     class Program
     {
         static void Main(string[] args)
         {
-            AccountFactory factory = new AccountFactory();
+            Console.WriteLine("=== DZ10: Фабрика банковских счетов ===\n");
 
-            string acc1 = factory.CreateAccount();
-            string acc2 = factory.CreateAccount(5000m);
+            BankAccountFactory factory = new BankAccountFactory();
+
+            string acc1 = factory.CreateAccount("Иванов И.И.", "Депозитный");
+            string acc2 = factory.CreateAccount("Петрова А.С.", "Премиум", 50000m);
 
             Console.WriteLine($"Создан счет 1: {acc1}");
             Console.WriteLine($"Создан счет 2: {acc2}");
+            Console.WriteLine($"Всего счетов в хеш-таблице: {factory.AccountsCount}\n");
 
-            factory.PrintAllAccounts();
+            IBankAccount account1 = factory.GetAccount(acc1);
+            account1.Deposit(15000m);
 
-            factory.CloseAccount(acc1);
+            IBankAccount account2 = factory.GetAccount(acc2);
+            account2.Withdraw(10000m);
 
-            factory.PrintAllAccounts();
+            Console.WriteLine("Информация о счетах:");
+            Console.WriteLine(account1.GetAccountInfo());
+            Console.WriteLine(account2.GetAccountInfo());
+            Console.WriteLine();
+
+            Console.WriteLine($"Закрываем счет {acc1}...");
+            bool closed = factory.CloseAccount(acc1);
+            Console.WriteLine(closed ? "Счет закрыт и удален из хеш-таблицы." : "Ошибка закрытия.");
+            Console.WriteLine($"Осталось счетов: {factory.AccountsCount}\n");
+
+            Console.WriteLine("Оставшийся счет:");
+            Console.WriteLine(factory.GetAccount(acc2).GetAccountInfo());
         }
     }
-} 
+}

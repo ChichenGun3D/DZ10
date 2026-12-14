@@ -4,7 +4,7 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{B2A75361-A0AC-45E9-8654-C7E6851BB496}</ProjectGuid>
+    <ProjectGuid>{CF5FC163-D9B4-F44D-66CE-9C751EA275C3}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <RootNamespace>DZ10</RootNamespace>
     <AssemblyName>DZ10</AssemblyName>
@@ -43,6 +43,11 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Classes\BankAccount.cs" />
+    <Compile Include="Factories\BankAccountFactory.cs" />
+    <Compile Include="Interfaces\IBankAccount.cs" />
+    <Compile Include="Methods\AccountOperations.cs" />
+    <Compile Include="Methods\AccountValidator.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
