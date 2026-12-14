@@ -1,103 +1,103 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace DZ10
 {
     class Program
     {
-        // Методы сравнения по разным полям
-        private static int CompareByTitle(Book x, Book y)
-        {
-            return string.Compare(x.Title, y.Title, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static int CompareByAuthor(Book x, Book y)
-        {
-            return string.Compare(x.Author, y.Author, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static int CompareByPublisher(Book x, Book y)
-        {
-            return string.Compare(x.Publisher, y.Publisher, StringComparison.OrdinalIgnoreCase);
-        }
-
-        // Безопасное чтение непустой строки с клавиатуры
-        private static string ReadNonEmpty(string prompt)
-        {
-            while (true)
-            {
-                Console.Write(prompt);
-                string value = Console.ReadLine();
-                if (!string.IsNullOrWhiteSpace(value))
-                    return value.Trim();
-
-                Console.WriteLine("  Ошибка: строка не может быть пустой. Попробуйте снова.");
-            }
-        }
-
         static void Main(string[] args)
         {
-            Console.WriteLine("=== Домашнее задание 12.2: Сортировка книг через делегат ===\n");
+            Console.WriteLine("=== Задача 1: Розыгрыш участников мероприятий ===\n");
 
-            BookCollection collection = new BookCollection();
+            var students = FileHelper.ReadStudents();
+            var lastEvents = FileHelper.ReadLastEvents(students);
 
-            Console.Write("Сколько книг вы хотите добавить? ");
-            int count;
-            while (!int.TryParse(Console.ReadLine(), out count) || count <= 0)
+            var manager = new EventManager();
+            manager.UpdateStats(students, lastEvents);
+
+            // Показываем статистику «халявщиков»
+            Console.WriteLine("Статистика пропусков (последние 3 мероприятия):");
+            foreach (var s in students)
             {
-                Console.Write("Введите положительное целое число: ");
+                string tag = s.MissedLastThree >= 3 ? " [ХАЛЯВЩИК — повышенный шанс]" : "";
+                Console.WriteLine($"  {s.Name} ({s.Group}) — пропусков: {s.MissedLastThree}{tag}");
+            }
+            Console.WriteLine();
+
+            // Ввод мероприятия
+            Console.Write("Название мероприятия: ");
+            string title = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(title)) title = "Без названия";
+
+            Console.Write("Дата мероприятия (дд.мм.гггг): ");
+            string dateStr = Console.ReadLine()?.Trim();
+            if (!DateTime.TryParse(dateStr, out DateTime date))
+            {
+                Console.WriteLine("Некорректная дата, используется сегодняшняя.");
+                date = DateTime.Today;
             }
 
-            for (int i = 0; i < count; i++)
+            var groups = students.Select(s => s.Group).Distinct().ToList();
+            if (groups.Count < 2)
             {
-                Console.WriteLine($"\nКнига #{i + 1}:");
-                string title = ReadNonEmpty("  Название: ");
-                string author = ReadNonEmpty("  Автор: ");
-                string publisher = ReadNonEmpty("  Издательство: ");
-
-                collection.Add(new Book(title, author, publisher));
+                Console.WriteLine("Недостаточно групп для проведения мероприятия (нужно минимум 2).");
+                return;
             }
 
-            Console.WriteLine("\n=== Исходный список книг ===");
-            collection.PrintAll();
-
-            while (true)
+            Console.Write("Сколько участников нужно от каждой группы? ");
+            if (!int.TryParse(Console.ReadLine(), out int perGroup) || perGroup <= 0)
             {
-                Console.WriteLine("\nВыберите критерий сортировки:");
-                Console.WriteLine("  1 — по названию");
-                Console.WriteLine("  2 — по автору");
-                Console.WriteLine("  3 — по издательству");
-                Console.WriteLine("  0 — выход");
-                Console.Write("Ваш выбор: ");
+                Console.WriteLine("Некорректное число, используется 1.");
+                perGroup = 1;
+            }
 
-                string choice = Console.ReadLine();
-                if (choice == "0")
-                    break;
+            var required = groups.ToDictionary(g => g, g => perGroup);
 
-                BookComparer comparer = null;
-
-                switch (choice)
+            // Желающие участвовать (доп. условие)
+            var willing = new List<Student>();
+            Console.WriteLine("\nДополнительно: есть ли желающие участвовать добровольно?");
+            Console.Write("Добавить желающих? (y/n): ");
+            if ((Console.ReadLine() ?? "").Trim().ToLower() == "y")
+            {
+                while (true)
                 {
-                    case "1":
-                        comparer = CompareByTitle;
-                        break;
-                    case "2":
-                        comparer = CompareByAuthor;
-                        break;
-                    case "3":
-                        comparer = CompareByPublisher;
-                        break;
-                    default:
-                        Console.WriteLine("Неверный выбор. Попробуйте ещё раз.");
-                        continue;
+                    Console.Write("Введите имя студента (или Enter для завершения): ");
+                    string name = Console.ReadLine()?.Trim();
+                    if (string.IsNullOrEmpty(name)) break;
+
+                    var st = students.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+                    if (st == null)
+                    {
+                        Console.WriteLine("  Студент не найден.");
+                    }
+                    else if (willing.Contains(st))
+                    {
+                        Console.WriteLine("  Уже в списке желающих.");
+                    }
+                    else
+                    {
+                        willing.Add(st);
+                        Console.WriteLine($"  {st} добавлен как желающий.");
+                    }
                 }
-
-                collection.Sort(comparer);
-
-                Console.WriteLine($"\n=== Книги, отсортированные {(choice == "1" ? "по названию" : choice == "2" ? "по автору" : "по издательству")} ===");
-                collection.PrintAll();
             }
 
-            Console.WriteLine("\nПрограмма завершена.");
+            // Розыгрыш
+            var ev = new Event(title, date, required);
+            var selected = manager.Draw(students, required, willing);
+            foreach (var s in selected)
+                ev.AddSelected(s);
+
+            Console.WriteLine("\n=== Результаты розыгрыша ===");
+            Console.WriteLine($"Мероприятие: «{ev.Title}» на {ev.Date:dd.MM.yyyy}");
+            Console.WriteLine($"Выбрано участников: {ev.Selected.Count}");
+            foreach (var s in ev.Selected)
+                Console.WriteLine($"  {s}");
+
+            // Запись в файл
+            FileHelper.AppendEvent(ev);
+            Console.WriteLine($"\nРезультаты дописаны в файл {FileHelper.HistoryFile}.");
         }
     }
 }
