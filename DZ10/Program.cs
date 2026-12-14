@@ -6,43 +6,48 @@ namespace DZ10
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("=== Упражнение 12.1: Переопределение операторов и методов ===\n");
+            Console.WriteLine("=== Упражнение 12.2: Класс рациональных чисел ===\n");
 
-            // Создаем два счета с одинаковыми данными для проверки ==, !=, Equals, GetHashCode
-            var acc1 = new BankAccount("ACC-1001", BankAccountType.Savings, 10000m);
-            var acc2 = new BankAccount("ACC-1001", BankAccountType.Savings, 10000m);
-            var acc3 = new BankAccount("ACC-1002", BankAccountType.Checking, 5000m);
+            Rational a = new Rational(1, 2);
+            Rational b = new Rational(1, 3);
+            Rational c = new Rational(2, 4); // должна нормализоваться в 1/2
 
-            Console.WriteLine("Счет 1: " + acc1);
-            Console.WriteLine("Счет 2: " + acc2);
-            Console.WriteLine("Счет 3: " + acc3);
-            Console.WriteLine();
+            Console.WriteLine($"a = {a}");
+            Console.WriteLine($"b = {b}");
+            Console.WriteLine($"c = {c} (нормализовано)\n");
 
-            // Проверка оператора ==
-            Console.WriteLine($"acc1 == acc2: {acc1 == acc2}  (ожидается True)");
-            Console.WriteLine($"acc1 == acc3: {acc1 == acc3}  (ожидается False)");
-            Console.WriteLine();
+            // Сравнение
+            Console.WriteLine($"a == c: {a == c}  (ожидается True)");
+            Console.WriteLine($"a != b: {a != b}  (ожидается True)");
+            Console.WriteLine($"a < b:  {a < b}   (ожидается False)");
+            Console.WriteLine($"a > b:  {a > b}   (ожидается True)");
+            Console.WriteLine($"a <= b: {a <= b}  (ожидается False)");
+            Console.WriteLine($"a >= b: {a >= b}  (ожидается True)");
+            Console.WriteLine($"a.Equals(c): {a.Equals(c)}  (ожидается True)\n");
 
-            // Проверка оператора !=
-            Console.WriteLine($"acc1 != acc2: {acc1 != acc2}  (ожидается False)");
-            Console.WriteLine($"acc1 != acc3: {acc1 != acc3}  (ожидается True)");
-            Console.WriteLine();
+            // Арифметика
+            Console.WriteLine($"a + b = {a + b}");
+            Console.WriteLine($"a - b = {a - b}");
+            Console.WriteLine($"a * b = {a * b}");
+            Console.WriteLine($"a / b = {a / b}");
+            Console.WriteLine($"a % b = {a % b}\n");
 
-            // Проверка Equals
-            Console.WriteLine($"acc1.Equals(acc2): {acc1.Equals(acc2)}  (ожидается True)");
-            Console.WriteLine($"acc1.Equals(acc3): {acc1.Equals(acc3)}  (ожидается False)");
-            Console.WriteLine();
+            // ++ и --
+            Rational d = new Rational(3, 4);
+            Console.WriteLine($"d = {d}");
+            Console.WriteLine($"++d = {++d}");
+            Console.WriteLine($"--d = {--d}\n");
 
-            // Проверка GetHashCode
-            Console.WriteLine($"Хеш-код acc1: {acc1.GetHashCode()}");
-            Console.WriteLine($"Хеш-код acc2: {acc2.GetHashCode()}");
-            Console.WriteLine($"Хеш-код acc3: {acc3.GetHashCode()}");
-            Console.WriteLine($"Хеш-коды acc1 и acc2 равны: {acc1.GetHashCode() == acc2.GetHashCode()}  (ожидается True)");
-            Console.WriteLine();
+            // Преобразование типов
+            float f = a;             // implicit Rational -> float
+            Rational fromFloat = (Rational)0.75f; // explicit float -> Rational
+            int i = (int)new Rational(7, 2);      // explicit Rational -> int
+            Rational fromInt = 5;    // implicit int -> Rational
 
-            // Демонстрация ToString
-            Console.WriteLine("Вывод через ToString():");
-            Console.WriteLine(acc1.ToString());
+            Console.WriteLine($"Rational 1/2 -> float: {f}");
+            Console.WriteLine($"float 0.75 -> Rational: {fromFloat}");
+            Console.WriteLine($"Rational 7/2 -> int: {i}");
+            Console.WriteLine($"int 5 -> Rational: {fromInt}");
         }
     }
 }
