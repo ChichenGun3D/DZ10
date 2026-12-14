@@ -43,16 +43,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="MybankAccount.cs" />
-    <Compile Include="BuildingTestApp.cs" />
-    <Compile Include="Creator.cs" />
+    <Compile Include="classes\BankAccount.cs" />
+    <Compile Include="classes\BankAccountType.cs" />
+    <Compile Include="classes\Creator.cs" />
+    <Compile Include="Interfaces\IBankAccount.cs" />
+    <Compile Include="Methods\AccountOperations.cs" />
+    <Compile Include="Methods\AccountRules.cs" />
+    <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="NewFolder1\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
